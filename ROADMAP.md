@@ -3,7 +3,9 @@
 ## M0 — deterministic baseline
 - [x] Define target and grid route planner.
 - [ ] Verify synthetic obstacles, unreachable targets and manual cancellation in CI/local tests.
-- [ ] Introduce explicit directed motion edges (walk, jump, climb, drop), with nonnegative costs and hazard limits.
+- [x] Introduce explicit directed motion edges (walk, jump, climb, drop), with nonnegative costs and hazard limits.
+- [x] Add platform-specific target session and synthetic motion tests.
+- [ ] Calibrate motion templates, body clearance and hazard costs against authorized actual-game observations.
 
 ## M1 — authorized external adapter
 - Reuse CUNeural screen capture, calibration and input adapter where compatible.
