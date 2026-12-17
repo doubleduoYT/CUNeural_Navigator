@@ -21,14 +21,14 @@ whether the character actually gets there — not how much of the map is reachab
 
 | | result |
 |---|---|
-| navigation attempts (deterministic controller, 9 worlds) | **135 / 136 arrived** |
-| the one failure | session 3 trial 4: the body came to rest where the planner had no standing pose; the agent waited indefinitely and the trial runner cancelled it after 60 s. **Fixed after that session** (rest poses snap up to one block inwards; after 4 s without a valid pose the agent stops with *stuck*); sessions 7–10 ran the fixed build, the same spot was not revisited |
+| navigation attempts (deterministic controller, 11 worlds) | **175 / 176 arrived** (sessions 11–12 used the DLL taken from the release zip: 40/40) |
+| the one failure | session 3 trial 4: the body came to rest where the planner had no standing pose; the agent waited indefinitely and the trial runner cancelled it after 60 s. **Fixed after that session** (rest poses snap up to one block inwards; after 4 s without a valid pose the agent stops with *stuck*); sessions 7–12 ran the fixed build, the same spot was not revisited |
 | arrival error \|x\| | median 0.03–0.29 blocks per session, max 0.71 |
 | route types that arrived | walking/steps (all), crawling under low ceilings (20), jumps (4), ledge drops (4) |
 | time / planned time | median 1.5–2.7 (the planner's time model is optimistic about starting and stopping) |
-| cancel button mid-route (API) | 6/6: status *Cancelled*, all keys released, character stopped |
-| game paused mid-route | 5/5: *Cancelled (paused)*, all keys released |
-| destination inside rock | 8/9 *Unreachable*, no key pressed; 1 session could not run it (character already ragdolled, navigation correctly refused) |
+| cancel button mid-route (API) | 8/8: status *Cancelled*, all keys released, character stopped |
+| game paused mid-route | 6/6: *Cancelled (paused)*, all keys released (not run in session 11: no destination left) |
+| destination inside rock | 10/11 *Unreachable*, no key pressed; 1 session could not run it (character already ragdolled, navigation correctly refused) |
 | ragdoll / incapacitated | navigation refuses to start or stops (seen in sessions 3 run, 7) |
 | sessions skipped | session 6: game hung while loading the world under Wine (before any navigator action); session 9: character on a tiny ledge with only a fatal drop out — nothing safe to test |
 
@@ -37,7 +37,7 @@ on the sampled terrain): walking and crouch-walking agree within 0.12–0.18 blo
 over 85 steps (≈10 blocks) in most worlds. Jump programs in the spawn shelters hit
 the ceiling in both the game and the simulator (apex 0.77 vs 0.69 blocks), so jump
 height in open air was checked only indirectly, through the jump routes that arrived.
-Longer run-and-jump programs diverge after landing (different landing cell on
+Raw calibration key programs are not planned routes: in session 11 the raw run-and-jump program carried the character off a ledge (12 blocks down) before the navigation trials, which then all arrived. Longer run-and-jump programs diverge after landing (different landing cell on
 uneven terrain) — the planner rejects jump edges whose perturbed take-offs land
 on different rows for that reason.
 
@@ -68,7 +68,8 @@ to the block grid; waiting forever without a valid pose.
 | deterministic route follower | **100 %** | 0.68 jumps and 4.5 input changes per episode, no hard landings, no hazard contact |
 | behaviour cloning only (92 % action accuracy) | 4.7 % | classic compounding error: stalls/timeouts |
 | PPO after BC, 50 k steps | 50 % (40 episodes) | |
-| PPO from scratch | see `runs/` / training workflow | in progress at the time of writing |
+| PPO after BC, 100 k steps | 75 % (40 episodes) | 9 stalls, 1 timeout; 2.1× planned time |
+| PPO from scratch, 250 k steps | 10 % (40 episodes) | no jumps learned, 31 input changes per episode |
 | CUNeural checkpoint transfer | refused | incompatible spaces (pixels/LSTM/other actions) — see DESIGN.md |
 
 Unit tests: 35 (physics, planner incl. hazards/drops/crawl/jump limits, agent

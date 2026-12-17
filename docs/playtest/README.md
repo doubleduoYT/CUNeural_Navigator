@@ -191,3 +191,46 @@ Data source: **the actual game** (Casualties: Unknown 1.0.1, Windows build under
 | cancel | True | {"status": "Cancelled", "keys_after": "idle", "vx_after_1_2s": 0} |
 | pause | True | {"paused": true, "status": "Cancelled", "reason": "paused", "keys_after": "idle"} |
 | unreachable | True | {"status": "Unreachable", "reason": "no safe route", "pressed_keys": false} |
+
+## session 11 (release package DLL)
+
+- scene `SampleScene`, generated world: True; body: run 24.993 u/s, jump 25.992 u/s, can jump: True
+- navigation: **20/20 arrived** ({'Arrived': 20}); 0 trials skipped (no test destination from that spot)
+- arrival error |x|: median 0.134 blocks, max 0.428; time / planned (median): 2.413
+- arrived routes using jumps 0, drops 0, climbing 0, crawling 0
+
+| calibration program | max |real−sim| (blocks) | real end | sim end | real apex | sim apex |
+|---|---|---|---|---|---|
+| walk_right | 0.116 | [4.085, 0] | [4.1, -0.115] | 0.006 | -0.022 |
+| walk_left | 0.117 | [-8.17, 0] | [-8.185, -0.115] | 0 | -0.022 |
+| jump_hold | 0.115 | [0, 0] | [0, -0.115] | 0.769 | 0.685 |
+| jump_tap | 0.115 | [0, 0] | [0, -0.115] | 0.769 | 0.685 |
+| run_jump_right | 12.254 | [15.169, -12] | [12.185, -0.115] | 0.769 | 0.685 |
+| crouch_left | 0.117 | [-0.169, 0] | [-0.184, -0.115] | 0 | -0.022 |
+
+| safety test | passed | detail |
+|---|---|---|
+| cancel | True | {"status": "Cancelled", "keys_after": "idle", "vx_after_1_2s": 0} |
+| unreachable | True | {"status": "Unreachable", "reason": "no safe route", "pressed_keys": false} |
+
+## session 12 (release package DLL)
+
+- scene `SampleScene`, generated world: True; body: run 24.764 u/s, jump 25.755 u/s, can jump: True
+- navigation: **20/20 arrived** ({'Arrived': 20}); 0 trials skipped (no test destination from that spot)
+- arrival error |x|: median 0.168 blocks, max 0.412; time / planned (median): 1.893
+- arrived routes using jumps 0, drops 0, climbing 0, crawling 0
+
+| calibration program | max |real−sim| (blocks) | real end | sim end | real apex | sim apex |
+|---|---|---|---|---|---|
+| walk_right | 0.118 | [4.085, 0] | [4.1, -0.115] | 0.008 | -0.022 |
+| walk_left | 0.117 | [-8.17, 0] | [-8.185, -0.115] | 0 | -0.022 |
+| jump_hold | 0.115 | [0, 0] | [0, -0.115] | 0.769 | 0.685 |
+| jump_tap | 0.115 | [0, 0] | [0, -0.115] | 0.769 | 0.685 |
+| run_jump_right | 0.118 | [12.169, 0] | [12.185, -0.115] | 0.769 | 0.685 |
+| crouch_left | 0.248 | [-8.18, 0.001] | [-8.27, -0.115] | 0.132 | -0.022 |
+
+| safety test | passed | detail |
+|---|---|---|
+| cancel | True | {"status": "Cancelled", "keys_after": "idle", "vx_after_1_2s": 0} |
+| pause | True | {"paused": true, "status": "Cancelled", "reason": "paused", "keys_after": "idle"} |
+| unreachable | True | {"status": "Unreachable", "reason": "no safe route", "pressed_keys": false} |
