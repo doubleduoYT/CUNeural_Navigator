@@ -10,3 +10,7 @@ checkpoints/
 *.exe
 .env
 build/
+
+bin/
+obj/
+*.dll

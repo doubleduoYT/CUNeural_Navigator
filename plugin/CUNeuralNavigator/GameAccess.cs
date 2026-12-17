@@ -248,6 +248,8 @@ namespace CUNeural.Navigator
         {
             int n = 0;
             var tr = new HarmonyMethod(typeof(VirtualInput).GetMethod("Transpiler", BindingFlags.Static | BindingFlags.NonPublic));
+            // Wrap key reads before Assist rewrites them. Its mouse hook remains independent.
+            tr.before = new[] { NavigatorPlugin.AssistId };
             foreach (var name in new[] { "HandleInput", "HandleAttacks" })
             {
                 var m = AccessTools.Method(typeof(PlayerCamera), name);
@@ -262,8 +264,17 @@ namespace CUNeural.Navigator
 
         static void Prefix()
         {
-            if (NavigatorPlugin.Instance != null && NavigatorPlugin.Instance.isActiveAndEnabled) NavigatorPlugin.Instance.BeforeGameInput();
-            frames.Sample(Time.frameCount, NavigatorPlugin.Virtual);
+            var plugin = NavigatorPlugin.Instance;
+            try
+            {
+                frames.Sample(Time.frameCount, plugin != null && plugin.isActiveAndEnabled ? plugin.ReadKeys() : Keys.None);
+            }
+            catch (Exception e)
+            {
+                Release();
+                if (plugin != null) plugin.CancelNavigation("input fault");
+                Debug.LogException(e);
+            }
         }
 
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)

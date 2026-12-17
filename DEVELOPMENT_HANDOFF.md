@@ -73,3 +73,15 @@ the recovery snapshot. See codex/fall-assist 1e9428a for the combined tests.
 These contracts do not arbitrate between installed plugins in a live game.
 Do not enable concurrent writers. PR #7 still points to 3b3d13e. Review the
 delta from that commit before integrating this branch. No parallel PR opened.
+
+## Windows alpha integration
+PR #7 merged into main 8c5e606 after clean review, local regression and
+successful PR CI. Post-merge run 50010028085 passed. All branches retained.
+codex/alpha-windows integrates that merge with b6937d1 at 6582194.
+New .NET build references the single Assist runtime DLL. With the soft
+dependency present, the official PC Assist adapter executes Step and Navigator
+owns the directional read wrappers. No second Step. Standalone Navigator
+uses its own controller. No PPO outputs recovered or training started.
+11 offline runtime/log checks passed, including safety preemption, manual
+input and focus loss. Windows UI, patch order, input and release timing still
+need real validation. The older Mono script is standalone only.

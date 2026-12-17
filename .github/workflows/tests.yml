@@ -21,3 +21,21 @@ jobs:
         run: |
           mkdir -p build
           mcs -langversion:7.2 -target:library -r:System.Core -out:build/NavCore.dll plugin/NavCore/*.cs
+  shared-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: doubleduoYT/CUNeural_Assist
+          ref: 2aae20ef8ca50384c2ce0928a8552125695fd21f
+          path: assist
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Exercise real arbiter with synthetic requests and partial logs
+        env:
+          RuntimeProject: ${{ github.workspace }}/assist/src/CUNeural.Runtime/CUNeural.Runtime.csproj
+        run: dotnet run --project tools/RuntimeCheck -c Release
+      - run: dotnet build tools/Monitor -c Release

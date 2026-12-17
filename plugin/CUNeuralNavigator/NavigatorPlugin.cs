@@ -26,9 +26,14 @@ using Physics = CUNeural.Navigator.Core.Physics;
 namespace CUNeural.Navigator
 {
     [BepInPlugin(Guid, "CUNeural Navigator", Version)]
-    public class NavigatorPlugin : BaseUnityPlugin
+    [BepInDependency(AssistId, BepInDependency.DependencyFlags.SoftDependency)]
+    public partial class NavigatorPlugin : BaseUnityPlugin
     {
         public const string Guid = "org.cuneural.navigator", Version = "0.1.0";
+        internal const string AssistId = "cuneural.assist.officialpc";
+        bool halted;
+        int lastStopFrame = -1;
+        Keys lastTrace;
         public static NavigatorPlugin Instance;
         /// Set only by an automated test harness (batch mode has no window focus).
         public static bool TestMode;
@@ -61,6 +66,12 @@ namespace CUNeural.Navigator
 
         void Awake()
         {
+            if (typeof(PlayerCamera).Module.ModuleVersionId.ToString() != "fbc2c232-ba31-4bc7-8403-2bed0c9cf8de")
+            {
+                Logger.LogError("Unsupported game assembly, navigation disabled");
+                enabled = false;
+                return;
+            }
             Instance = this;
             cfgShowPath = Config.Bind("Display", "ShowPath", true, "Draw the planned route.");
             cfgUiScale = Config.Bind("Display", "UiScale", 1f, "Size of the navigator button and text.");
@@ -75,11 +86,17 @@ namespace CUNeural.Navigator
             game = new GameAccess(Logger);
             try
             {
+#if SHARED_RUNTIME
+                Attach();
+#else
+                if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(AssistId))
+                    throw new InvalidOperationException("Use the shared runtime build with Assist");
+#endif
                 harmony = new Harmony(Guid);
                 int n = VirtualInput.Install(harmony, game);
                 Logger.LogInfo("virtual input installed in " + n + " game input methods");
             }
-            catch (Exception e) { Logger.LogError("could not install virtual input: " + e); enabled = false; return; }
+            catch (Exception e) { Logger.LogError("could not install virtual input: " + e); harmony?.UnpatchSelf(); enabled = false; return; }
             LoadPolicy();
             trial = new TrialLog(Path.Combine(Paths.BepInExRootPath, "CUNeuralNavigator_trials.csv"));
             var trialDir = Environment.GetEnvironmentVariable("CUNAV_TRIALS");
@@ -126,6 +143,7 @@ namespace CUNeural.Navigator
 
         public void SetDestinationWorld(Vector2 world)
         {
+            if (halted) return;
             try
             {
                 if (!game.Refresh()) { Stop(NavStatus.Error, "player not available"); return; }
@@ -177,7 +195,56 @@ namespace CUNeural.Navigator
             if (agent != null) trial.End(game, agent, cfgTrace.Value);
         }
 
-        static void Release() { Virtual = Keys.None; VirtualInput.Release(); }
+        static void Release()
+        {
+            Virtual = Keys.None;
+#if SHARED_RUNTIME
+            if (Instance != null) Instance.resolved = Keys.None;
+#endif
+            VirtualInput.Release();
+        }
+
+        void CheckStop()
+        {
+#if SHARED_RUNTIME
+            if (client != null) halted = runtime.EmergencyStop.Engaged;
+            else
+#endif
+            if (lastStopFrame != Time.frameCount && Input.GetKeyDown(KeyCode.F10))
+            {
+                lastStopFrame = Time.frameCount;
+                halted = !halted;
+                Logger.LogInfo("safety F10=" + halted);
+            }
+            if (halted) CancelNavigation("emergency stop");
+        }
+
+        internal Keys ReadKeys()
+        {
+            CheckStop();
+            if (halted || (!TestMode && !Application.isFocused)) return Keys.None;
+            Keys keys;
+#if SHARED_RUNTIME
+            if (client != null)
+            {
+                if (resolvedFrame != Time.frameCount)
+                {
+                    CancelNavigation("shared host frame unavailable");
+                    return Keys.None;
+                }
+                keys = resolved;
+            }
+            else
+#endif
+            {
+                BeforeGameInput();
+                keys = Virtual;
+            }
+            if (cfgTrace.Value && !keys.Equals(lastTrace))
+                Logger.LogInfo("input movement=" + keys + " frame=" + Time.frameCount);
+            lastTrace = keys;
+            return keys;
+        }
 
         void Flash(string s) { message = s; messageUntil = Time.unscaledTime + 3f; }
 
@@ -232,6 +299,8 @@ namespace CUNeural.Navigator
         {
             try
             {
+                CheckStop();
+                if (halted) { SuppressMouse0 = false; return; }
                 // The attack button stays hidden while picking a destination and until the
                 // button that clicked our UI or the destination is released.
                 if (!TestMode && !Application.isFocused) { LoseFocus(); return; }
@@ -279,6 +348,9 @@ namespace CUNeural.Navigator
         void OnDestroy()
         {
             Release();
+#if SHARED_RUNTIME
+            Detach();
+#endif
             if (Instance == this) Instance = null;
             if (harmony != null) harmony.UnpatchSelf();
         }
@@ -337,6 +409,7 @@ namespace CUNeural.Navigator
         void OnGUI()
         {
             if (!game.InRun()) return;
+            if (halted) { GUI.Label(new Rect(12, 12, 300, 32), "Navigator stopped (F10)"); return; }
             EnsureUi();
             float s = S, d = 56f * s, m = 14f * s;
             btnRect = new Rect(Screen.width - d - m, m, d, d);
