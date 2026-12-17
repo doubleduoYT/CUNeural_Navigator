@@ -118,7 +118,7 @@ namespace CUNeural.Navigator
         public void SetDestinationScreen(Vector2 screen)
         {
             var cam = Camera.main;
-            if (cam == null) { Stop(NavStatus.Error, "no camera"); return; }
+            if (cam == null) { CancelNavigation("no camera"); Flash("no camera"); return; }
             var w = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
             if (cfgTrace.Value) Logger.LogInfo("pick screen=" + screen + " world=" + w);
             SetDestinationWorld(new Vector2(w.x, w.y));
@@ -172,7 +172,7 @@ namespace CUNeural.Navigator
         void Finish()
         {
             Release();
-            if (Status != NavStatus.Arrived) hasGoal = false;
+            if (Status != NavStatus.Unreachable) hasGoal = false;
             if (cfgTrace.Value) Logger.LogInfo("navigation end=" + Status + " reason=" + Reason + " keys=" + Virtual.Any);
             if (agent != null) trial.End(game, agent, cfgTrace.Value);
         }
@@ -285,7 +285,7 @@ namespace CUNeural.Navigator
 
         // ---- UI ----------------------------------------------------------------
         Texture2D circle, dot, ring;
-        GUIStyle label, small;
+        GUIStyle label, small, buttonLabel;
         Rect btnRect, gearRect, statusRect, panelRect;
 
         float S { get { return Mathf.Clamp(cfgUiScale.Value, 0.5f, 3f) * Mathf.Max(1f, Screen.height / 1080f); } }
@@ -301,6 +301,7 @@ namespace CUNeural.Navigator
             if (circle != null) return;
             circle = MakeCircle(128, false); ring = MakeCircle(64, true); dot = MakeCircle(16, false);
             label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            buttonLabel = new GUIStyle(label);
             small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft };
         }
 
@@ -344,16 +345,17 @@ namespace CUNeural.Navigator
             bool active = agent != null && agent.Active;
             var old = GUI.color;
             // Route and marker (world space -> screen)
-            if (hasGoal && (active || Status == NavStatus.Arrived || targeting == false && Status != NavStatus.Idle))
+            if (hasGoal && (active || Status == NavStatus.Unreachable))
             {
                 if (cfgShowPath.Value && active && agent.Follower.Route != null) DrawRoute();
-                if (active || Status == NavStatus.Unreachable) DrawMarker(goalWorld, StateColor());
+                DrawMarker(goalWorld, StateColor());
             }
             // Main round button: start targeting / cancel.
             GUI.color = StateColor();
             GUI.DrawTexture(btnRect, circle);
             GUI.color = Color.white;
-            GUI.Label(btnRect, active ? "✕" : targeting ? "◎" : "➜", new GUIStyle(label) { fontSize = Mathf.RoundToInt(24 * s) });
+            buttonLabel.fontSize = Mathf.RoundToInt(24 * s);
+            GUI.Label(btnRect, active ? "✕" : targeting ? "◎" : "➜", buttonLabel);
             if (GUI.Button(btnRect, GUIContent.none, GUIStyle.none))
             {
                 if (active) { CancelNavigation("cancel button"); Flash(T("cancelled")); }

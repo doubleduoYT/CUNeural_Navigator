@@ -297,10 +297,12 @@ namespace CUNeural.Navigator
         public static bool GetKeyDown(KeyCode c) { return !Hidden(c) && (Input.GetKeyDown(c) || (Virt(frames.Current, c) && !Virt(frames.Previous, c))); }
         public static bool GetKeyUp(KeyCode c) { return !Hidden(c) && (Input.GetKeyUp(c) || (!Virt(frames.Current, c) && Virt(frames.Previous, c) && !Input.GetKey(c))); }
 
+        static readonly string[] MovementBinds = { "left", "right", "up", "down", "jump" };
+
         /// A real movement key held by the player: navigation yields immediately.
         public static bool RealMovementInput()
         {
-            foreach (var b in new[] { "left", "right", "up", "down", "jump" })
+            foreach (var b in MovementBinds)
                 if (Input.GetKey(KeyBinds.GetBind(b))) return true;
             return false;
         }

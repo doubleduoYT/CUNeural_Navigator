@@ -44,3 +44,8 @@ and focus logs. Local Linux tests after dependency setup: 36 pass, Mono parity
 skipped. No local game DLLs, Windows or rendered verification. CI builds only
 NavCore, not the plugin. Never ship the test ZIP. Check input recovery after
 Alt+Tab and physical overrides first.
+
+Verified 5db6398 (Actions 50007514670) and 1786bf8 (50007643636,
+37 tests including Mono parity, NavCore built). Follow-up preserves unreachable
+markers, ends a pick if the camera is missing and reuses GUI style and movement
+bind arrays. Check marker reset on reselection in Windows.
