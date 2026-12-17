@@ -87,6 +87,7 @@ namespace CUNeural.Navigator
             var only = Environment.GetEnvironmentVariable("CUNAV_PHASES") ?? "nav,safety,calib";
             foreach (var phase in only.Split(','))
             {
+                if (phase == "stop" && Application.isBatchMode) yield return StopTrial();
                 if (phase == "nav") yield return Navigate();
                 else if (phase == "safety") yield return Safety();
                 else if (phase == "calib") yield return Calibrate();
@@ -304,6 +305,25 @@ namespace CUNeural.Navigator
         }
 
         // ---------------------------------------------------------------- safety
+        // Run last in an isolated batch profile. Never auto-clear a latched stop.
+        IEnumerator StopTrial()
+        {
+            yield return Settle();
+            var target = FarTarget();
+            if (!target.HasValue) { Emit(@"{""kind"":""safety"",""test"":""stop"",""error"":""no target""}"); yield break; }
+            plugin.SetDestinationWorld(target.Value);
+            float start = Time.unscaledTime;
+            while (!NavigatorPlugin.Virtual.Any && Time.unscaledTime - start < 3) yield return null;
+            bool moving = NavigatorPlugin.Virtual.Any;
+            var runtime = CUNeural.Runtime.Input.ArbitrationRuntime.Shared;
+            runtime.EmergencyStop.Engage(Time.unscaledTime, "batch stop trial");
+            yield return null;
+            yield return null;
+            bool pass = moving && runtime.EmergencyStop.Engaged && !NavigatorPlugin.Virtual.Any &&
+                plugin.Status == NavStatus.Cancelled;
+            Emit(@"{""kind"":""safety"",""test"":""stop"",""pass"":" + (pass ? "true" : "false") + "}");
+        }
+
         IEnumerator Safety()
         {
             // a) cancel button mid-route releases every key and stops the character
@@ -351,7 +371,7 @@ namespace CUNeural.Navigator
             bool anyKey = false;
             while (plugin.Agent.Active && Time.time - t1 < 5f) { anyKey |= NavigatorPlugin.Virtual.Any; yield return new WaitForFixedUpdate(); }
             Emit(string.Format(Inv, "{{\"kind\":\"safety\",\"test\":\"unreachable\",\"status\":\"{0}\",\"reason\":\"{1}\",\"pressed_keys\":{2},\"pass\":{3}}}",
-                plugin.Status, plugin.Reason, anyKey ? "true" : "false", (plugin.Status == NavStatus.Unreachable || plugin.Status == NavStatus.Arrived) ? "true" : "false"));
+                plugin.Status, plugin.Reason, anyKey ? "true" : "false", (plugin.Status == NavStatus.Unreachable && !anyKey) ? "true" : "false"));
             if (plugin.Agent.Active) plugin.CancelNavigation();
         }
 

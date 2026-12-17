@@ -73,3 +73,21 @@ the recovery snapshot. See codex/fall-assist 1e9428a for the combined tests.
 These contracts do not arbitrate between installed plugins in a live game.
 Do not enable concurrent writers. PR #7 still points to 3b3d13e. Review the
 delta from that commit before integrating this branch. No parallel PR opened.
+
+## Shared host alpha
+Branch codex/live-alpha from b6937d1 (PR #7 was merged upstream). Initial
+integration 80a3eba passed Actions 50022330421. All 42 tests including C# parity
+passed locally. Build with GAME_DIR and HostDir pointing to the built 0.1.0
+OfficialPC host folder. Only the host patches game input. Navigator registers a
+NavigationClient on the same Runtime, with the deterministic controller by default.
+Never install next to the older hook-owning plugin. See the matching Assist alpha
+packaging tools and docs. No training or release. Run the stop trial last, since it
+latches the emergency stop. Set CUNAV_PHASES=nav,safety,stop only in an isolated
+batch profile. CUNAV_TRACE=1 enables local CSV in batch mode. The harness waits for
+a playable world, so arrange a disposable run first.
+
+Wine x64 / official 1.0.1 with a separate temporary menu launcher and an isolated
+profile produced six combined arrivals over two runs, mostly walk and one walk+crawl.
+The final combined run and the separate Navigator run passed cancel, pause, unreachable
+and latched stop trials. Navigator alone arrived on one route. No graphical UI
+or physical keyboard validation, no certification of jump or climb performance.
