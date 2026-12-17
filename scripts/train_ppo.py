@@ -27,6 +27,7 @@ from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecMonitor
 
 from navigator import features
+from navigator.checkpoints import resume_path
 from navigator.env import FollowerPolicy, NavEnv
 
 NET_ARCH = [128, 128]
@@ -119,22 +120,20 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=0, help="stop (and save) after this much training time")
     args = ap.parse_args()
 
+    last = resume_path(args.out, args.resume)
     os.makedirs(args.out, exist_ok=True)
     ck_dir = os.path.join(args.out, "checkpoints")
     os.makedirs(ck_dir, exist_ok=True)
+    existing = set(glob.glob(os.path.join(ck_dir, "*.zip")))
     fns = [make_env(i, args.seed, args.pool) for i in range(args.envs)]
     venv = VecMonitor(SubprocVecEnv(fns) if args.envs > 1 else DummyVecEnv(fns))
     meta_path = os.path.join(args.out, "train_meta.json")
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
 
-    model = None
-    if args.resume:
-        cks = sorted(glob.glob(os.path.join(ck_dir, "*.zip")), key=os.path.getmtime)
-        last = cks[-1] if cks else (os.path.join(args.out, "final.zip") if os.path.exists(os.path.join(args.out, "final.zip")) else None)
-        if last:
-            print("resuming from", last)
-            model = PPO.load(last, env=venv, tensorboard_log=os.path.join(args.out, "tb"))
-    if model is None:
+    if last is not None:
+        print("resuming from", last)
+        model = PPO.load(last, env=venv, tensorboard_log=os.path.join(args.out, "tb"))
+    else:
         model = PPO("MlpPolicy", venv, learning_rate=args.lr, n_steps=1024, batch_size=512,
                     n_epochs=6, gamma=0.995, gae_lambda=0.95, clip_range=0.2, ent_coef=args.ent,
                     policy_kwargs=dict(net_arch=dict(pi=NET_ARCH, vf=NET_ARCH), activation_fn=torch.nn.Tanh),
@@ -148,6 +147,7 @@ def main():
     meta.update({"obs_spec": features.OBS_SPEC, "obs_dim": features.OBS_DIM,
                  "n_actions": features.N_ACTIONS, "net_arch": NET_ARCH, "activation": "tanh",
                  "init": meta.get("init", args.init), "data_source": "synthetic"})
+    meta.setdefault("invocations", []).append(dict(arguments=vars(args), resumed_from=str(last) if last else None))
     t0 = time.time()
     # A time budget (CI job limits) ends training cleanly with a saved model.
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
@@ -165,9 +165,10 @@ def main():
     meta["timesteps_total"] = int(model.num_timesteps)
     meta["train_seconds"] = meta.get("train_seconds", 0) + time.time() - t0
     json.dump(meta, open(meta_path, "w"), indent=2)
-    # Keep only the 3 newest rolling checkpoints.
+    # Prune only rolling files created during this invocation.
     for old in sorted(glob.glob(os.path.join(ck_dir, "*.zip")), key=os.path.getmtime)[:-3]:
-        os.remove(old)
+        if old not in existing:
+            os.remove(old)
     venv.close()
 
 

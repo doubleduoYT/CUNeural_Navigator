@@ -49,3 +49,18 @@ Verified 5db6398 (Actions 50007514670) and 1786bf8 (50007643636,
 37 tests including Mono parity, NavCore built). Follow-up preserves unreachable
 markers, ends a pick if the camera is missing and reuses GUI style and movement
 bind arrays. Check marker reset on reselection in Windows.
+
+## Recovery and comparison milestone
+Verified f95840a (CI 50008134522). Local baseline seed 777, 150 trials on
+59 held-out levels, 150 arrivals, mean 1.5099 s (SD 1.2391), 1.5356x planned,
+4.5267 input changes, 0.68 jumps and 0.3267 bumps per trial. No hard landings
+or hazard ticks. Local runs/baseline/eval.json predates the can_jump field.
+Use the paired command above to regenerate all rows with the same evaluator.
+
+Downloaded and inspected CUNeural run 47889900310 model artifacts
+16117057631 (maskable), 16117779415 (recurrent_masked), 16118571434
+(recurrent_dynmask). All refused before inference. See docs/TEST_REPORT.md.
+No training started. The resume guard now refuses missing checkpoints,
+selects by SB3 step count rather than download timestamp, preserves prior
+rolling files during cleanup and logs future invocation arguments. Validate
+on copies if training is later requested. No SB3 training smoke run.

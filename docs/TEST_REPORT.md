@@ -85,3 +85,17 @@ situation in the simulator reproduced the real stall position exactly
 follower's route index instead of the training environment's; that was fixed
 (`LearnedPolicy.Advance`), but the policy is still too weak. The deterministic
 controller is the default; the learned policy is off unless enabled in settings.
+
+## Codex reproduction (synthetic only)
+
+Seed 777, 150 episodes, 59 distinct held-out levels. Deterministic control
+arrived 150/150 in 1.5099 s on average (SD 1.2391 s). Mean time/planned
+1.5356, input changes 4.5267, jumps 0.68, bumps 0.3267. No hard landings
+or hazard ticks. The spread spans different routes and body conditions.
+No final Navigator PPO archives were available for paired evaluation.
+
+CUNeural Actions run 47889900310 provided three final models. Static inspection
+of maskable, recurrent_masked and recurrent_dynmask found image observations
+(uint8, 4×84×84) and six MultiDiscrete components. Navigator expects 133
+float32 values and one Discrete(10) action. All three were refused without
+running inference. No transfer performance is inferred.
