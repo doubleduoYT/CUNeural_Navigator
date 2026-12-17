@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <Version>0.1.0-alpha</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../NavCore/*.cs" />
+    <Reference Include="$(HostDir)/CUNeural.Runtime.dll" Private="false"/>
+    <Reference Include="$(HostDir)/CUNeural.Assist.OfficialPC.dll" Private="false"/>
+    <Reference Include="$(BepCore)/BepInEx.dll" Private="false"/>
+    <Reference Include="$(BepCore)/0Harmony.dll" Private="false"/>
+    <Reference Include="$(CuManagedDir)/Assembly-CSharp.dll" Private="false"/>
+    <Reference Include="$(CuManagedDir)/UnityEngine*.dll" Private="false"/>
+  </ItemGroup>
+</Project>

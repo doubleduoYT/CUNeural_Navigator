@@ -234,69 +234,8 @@ namespace CUNeural.Navigator
         }
     }
 
-    /// Scoped input redirection: inside PlayerCamera.HandleInput (which also calls
-    /// HandleAttacks) every Input.GetKey/GetKeyDown/GetKeyUp(KeyCode) is replaced by the
-    /// methods below, which return the real key state OR the navigator's virtual key for the
-    /// five movement binds, pass every other key through unchanged, and hide the left mouse
-    /// button while it is being used for navigator UI / destination clicks.
     internal static class VirtualInput
     {
-        static readonly InputFrames frames = new InputFrames();
-        public static void Release() { frames.Release(Time.frameCount); }
-
-        public static int Install(Harmony h, GameAccess game)
-        {
-            int n = 0;
-            var tr = new HarmonyMethod(typeof(VirtualInput).GetMethod("Transpiler", BindingFlags.Static | BindingFlags.NonPublic));
-            foreach (var name in new[] { "HandleInput", "HandleAttacks" })
-            {
-                var m = AccessTools.Method(typeof(PlayerCamera), name);
-                if (m == null) throw new MissingMethodException("PlayerCamera." + name);
-                h.Patch(m, transpiler: tr);
-                n++;
-            }
-            h.Patch(AccessTools.Method(typeof(PlayerCamera), "HandleInput"),
-                prefix: new HarmonyMethod(typeof(VirtualInput).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)));
-            return n;
-        }
-
-        static void Prefix()
-        {
-            if (NavigatorPlugin.Instance != null && NavigatorPlugin.Instance.isActiveAndEnabled) NavigatorPlugin.Instance.BeforeGameInput();
-            frames.Sample(Time.frameCount, NavigatorPlugin.Virtual);
-        }
-
-        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
-        {
-            var key = AccessTools.Method(typeof(Input), "GetKey", new[] { typeof(KeyCode) });
-            var down = AccessTools.Method(typeof(Input), "GetKeyDown", new[] { typeof(KeyCode) });
-            var up = AccessTools.Method(typeof(Input), "GetKeyUp", new[] { typeof(KeyCode) });
-            foreach (var ins in code)
-            {
-                if (ins.Calls(key)) ins.operand = AccessTools.Method(typeof(VirtualInput), "GetKey");
-                else if (ins.Calls(down)) ins.operand = AccessTools.Method(typeof(VirtualInput), "GetKeyDown");
-                else if (ins.Calls(up)) ins.operand = AccessTools.Method(typeof(VirtualInput), "GetKeyUp");
-                yield return ins;
-            }
-        }
-
-        static bool Virt(Keys k, KeyCode c)
-        {
-            if (!k.Any) return false;
-            if (c == KeyBinds.GetBind("left")) return k.Left;
-            if (c == KeyBinds.GetBind("right")) return k.Right;
-            if (c == KeyBinds.GetBind("up")) return k.Up;
-            if (c == KeyBinds.GetBind("down")) return k.Down;
-            if (c == KeyBinds.GetBind("jump")) return k.Jump;
-            return false;
-        }
-
-        static bool Hidden(KeyCode c) { return NavigatorPlugin.SuppressMouse0 && c == KeyCode.Mouse0; }
-
-        public static bool GetKey(KeyCode c) { return !Hidden(c) && (Input.GetKey(c) || Virt(frames.Current, c)); }
-        public static bool GetKeyDown(KeyCode c) { return !Hidden(c) && (Input.GetKeyDown(c) || (Virt(frames.Current, c) && !Virt(frames.Previous, c))); }
-        public static bool GetKeyUp(KeyCode c) { return !Hidden(c) && (Input.GetKeyUp(c) || (!Virt(frames.Current, c) && Virt(frames.Previous, c) && !Input.GetKey(c))); }
-
         static readonly string[] MovementBinds = { "left", "right", "up", "down", "jump" };
 
         /// A real movement key held by the player: navigation yields immediately.

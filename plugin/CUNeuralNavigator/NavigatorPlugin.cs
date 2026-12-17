@@ -1,13 +1,7 @@
 // CUNeural Navigator: click-to-move accessibility mode for Casualties: Unknown (BepInEx 5).
 // Original code by the CUNeural Navigator project; contains no game code or assets.
 //
-// How it moves the character: the game reads its movement keys with
-// UnityEngine.Input inside PlayerCamera.HandleInput/HandleAttacks. Those two
-// methods (and only those) are transpiled so that each Input.GetKey/GetKeyDown/
-// GetKeyUp call returns "real key OR navigator key". The navigator therefore
-// presses the same left/right/up/down/jump keys a player would; it never moves
-// the body, changes velocities, physics or time scale, and never writes game state.
-//
+// The shared PC host owns all input hooks. This client only submits requests.
 // Safety: any real movement key, the on-screen cancel button, loss of window
 // focus, pause, menus/minigames, ragdoll, a missing player, or any exception
 // stops navigation and releases every virtual key.
@@ -17,7 +11,8 @@ using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
-using HarmonyLib;
+using CUNeural.Runtime.Input;
+using Host = CUNeural.Assist.OfficialPC.Plugin;
 using UnityEngine;
 using CUNeural.Navigator.Core;
 using Grid = CUNeural.Navigator.Core.Grid;
@@ -25,6 +20,7 @@ using Physics = CUNeural.Navigator.Core.Physics;
 
 namespace CUNeural.Navigator
 {
+    [BepInDependency("cuneural.assist.officialpc")]
     [BepInPlugin(Guid, "CUNeural Navigator", Version)]
     public class NavigatorPlugin : BaseUnityPlugin
     {
@@ -52,7 +48,7 @@ namespace CUNeural.Navigator
         MlpPolicy learned;
         string learnedError;
         TrialLog trial;
-        Harmony harmony;
+        NavigationClient client;
         internal static Keys Virtual;
         /// Raw keys held by the trial runner while no navigation is active (test mode only).
         public static Keys? TestKeys;
@@ -73,13 +69,17 @@ namespace CUNeural.Navigator
             cfgLearned = Config.Bind("Controller", "UseLearnedPolicy", false, "Use the learned local policy (policy.json) instead of the deterministic controller.");
             cfgTrace = Config.Bind("Diagnostics", "WriteTrials", true, "Append a line per navigation to CUNeuralNavigator_trials.csv in the BepInEx folder.");
             game = new GameAccess(Logger);
-            try
-            {
-                harmony = new Harmony(Guid);
-                int n = VirtualInput.Install(harmony, game);
-                Logger.LogInfo("virtual input installed in " + n + " game input methods");
-            }
-            catch (Exception e) { Logger.LogError("could not install virtual input: " + e); enabled = false; return; }
+            if (!Host.Ready) { enabled = false; return; }
+            client = new NavigationClient(() => {
+                if (!isActiveAndEnabled) return (0,0,false);
+                BeforeGameInput();
+                return ((Virtual.Right ? 1 : 0) - (Virtual.Left ? 1 : 0),
+                    (Virtual.Up ? 1 : 0) - (Virtual.Down ? 1 : 0), Virtual.Jump);
+            }, () => CancelNavigation("shared input inhibited"));
+            ArbitrationRuntime.Shared.Register(client);
+            Host.NavigationUi = () => isActiveAndEnabled && (SuppressMouse0 || targeting ||
+                (Input.GetMouseButton(0) && OverOwnUi(Input.mousePosition)));
+            Logger.LogInfo("Navigator registered on shared PC host");
             LoadPolicy();
             trial = new TrialLog(Path.Combine(Paths.BepInExRootPath, "CUNeuralNavigator_trials.csv"));
             var trialDir = Environment.GetEnvironmentVariable("CUNAV_TRIALS");
@@ -128,6 +128,7 @@ namespace CUNeural.Navigator
         {
             try
             {
+                if (!Host.Ready || ArbitrationRuntime.Shared.EmergencyStop.Engaged) return;
                 if (!game.Refresh()) { Stop(NavStatus.Error, "player not available"); return; }
                 goalWorld = world;
                 hasGoal = true;
@@ -177,12 +178,12 @@ namespace CUNeural.Navigator
             if (agent != null) trial.End(game, agent, cfgTrace.Value);
         }
 
-        static void Release() { Virtual = Keys.None; VirtualInput.Release(); }
+        static void Release() { Virtual = Keys.None; Host.ReleaseNavigation(); }
 
         void Flash(string s) { message = s; messageUntil = Time.unscaledTime + 3f; }
 
         // ---- control loop ----------------------------------------------------
-        /// Called by the transpiled PlayerCamera.HandleInput right before the game reads input.
+        /// Called once by the shared host before resolving movement.
         internal void BeforeGameInput()
         {
             try
@@ -280,7 +281,11 @@ namespace CUNeural.Navigator
         {
             Release();
             if (Instance == this) Instance = null;
-            if (harmony != null) harmony.UnpatchSelf();
+            if (client != null)
+            {
+                Host.NavigationUi = null;
+                ArbitrationRuntime.Shared.Unregister(client);
+            }
         }
 
         // ---- UI ----------------------------------------------------------------

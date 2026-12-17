@@ -9,13 +9,5 @@ managed="$GAME_DIR/CasualtiesUnknown_Data/Managed"
 core="$GAME_DIR/BepInEx/core"
 out="${OUT_DIR:-$here/../build}"
 mkdir -p "$out"
-refs=()
-for d in Assembly-CSharp UnityEngine UnityEngine.CoreModule UnityEngine.Physics2DModule UnityEngine.IMGUIModule \
-         UnityEngine.InputLegacyModule UnityEngine.TextRenderingModule UnityEngine.UI UnityEngine.UIModule netstandard; do
-  [ -f "$managed/$d.dll" ] && refs+=("-r:$managed/$d.dll")
-done
-refs+=("-r:$core/BepInEx.dll" "-r:$core/0Harmony.dll")
-mcs -target:library -langversion:7.2 -optimize+ -nostdlib -r:"$managed/mscorlib.dll" -r:"$managed/System.dll" -r:"$managed/System.Core.dll" \
-    "${refs[@]}" -out:"$out/CUNeuralNavigator.dll" \
-    "$here"/NavCore/*.cs "$here"/CUNeuralNavigator/*.cs
-echo "built $out/CUNeuralNavigator.dll"
+: "${HostDir:?Set HostDir to the shared PC host build directory}"
+dotnet build "$here/CUNeuralNavigator" -c Release -p:CuManagedDir="$managed" -p:BepCore="$core" -p:HostDir="$HostDir" -o "$out"
