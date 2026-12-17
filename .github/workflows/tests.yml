@@ -4,10 +4,20 @@ permissions:
   contents: read
 jobs:
   synthetic-tests:
+    # Synthetic simulator + planner + C#/Python parity. No game files are used.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m unittest discover -s tests -v
+          cache: pip
+      - name: Install Mono (C# core parity test)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mono-mcs mono-runtime >/dev/null
+      - run: pip install -r requirements.txt
+      - name: Unit tests (Python + C# parity)
+        run: python -m unittest discover -s tests -v
+      - name: Build the plugin's game-independent core
+        run: |
+          mkdir -p build
+          mcs -langversion:7.2 -target:library -r:System.Core -out:build/NavCore.dll plugin/NavCore/*.cs

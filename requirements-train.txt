@@ -1,0 +1,8 @@
+# PPO training, evaluation and ONNX export (CPU is enough)
+-r requirements.txt
+torch>=2.2
+stable-baselines3>=2.3
+tensorboard>=2.15
+onnx>=1.16
+onnxruntime>=1.18
+onnxscript>=0.1
