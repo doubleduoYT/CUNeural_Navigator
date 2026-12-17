@@ -36,3 +36,11 @@ No destination routing there. Leave mobile port untouched.
 Paired synthetic reports now include checkpoint hashes, per-seed failures,
 distinct levels, arrival-time dispersion and successful input counts. Match
 the sampled body, level, endpoints and planned time before comparing.
+
+## Windows readiness
+See docs/WINDOWS_VALIDATION.md. Added same-frame release tests, cancellation
+of selection on focus loss and blocked states, scoped patch cleanup, target
+and focus logs. Local Linux tests after dependency setup: 36 pass, Mono parity
+skipped. No local game DLLs, Windows or rendered verification. CI builds only
+NavCore, not the plugin. Never ship the test ZIP. Check input recovery after
+Alt+Tab and physical overrides first.

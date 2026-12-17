@@ -241,9 +241,8 @@ namespace CUNeural.Navigator
     /// button while it is being used for navigator UI / destination clicks.
     internal static class VirtualInput
     {
-        static Keys prev;       // virtual keys during the previous game frame
-        static int frame = -1;
-        static Keys now;
+        static readonly InputFrames frames = new InputFrames();
+        public static void Release() { frames.Release(Time.frameCount); }
 
         public static int Install(Harmony h, GameAccess game)
         {
@@ -263,8 +262,8 @@ namespace CUNeural.Navigator
 
         static void Prefix()
         {
-            if (NavigatorPlugin.Instance != null) NavigatorPlugin.Instance.BeforeGameInput();
-            if (Time.frameCount != frame) { prev = now; now = NavigatorPlugin.Virtual; frame = Time.frameCount; }
+            if (NavigatorPlugin.Instance != null && NavigatorPlugin.Instance.isActiveAndEnabled) NavigatorPlugin.Instance.BeforeGameInput();
+            frames.Sample(Time.frameCount, NavigatorPlugin.Virtual);
         }
 
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
@@ -294,9 +293,9 @@ namespace CUNeural.Navigator
 
         static bool Hidden(KeyCode c) { return NavigatorPlugin.SuppressMouse0 && c == KeyCode.Mouse0; }
 
-        public static bool GetKey(KeyCode c) { return !Hidden(c) && (Input.GetKey(c) || Virt(now, c)); }
-        public static bool GetKeyDown(KeyCode c) { return !Hidden(c) && (Input.GetKeyDown(c) || (Virt(now, c) && !Virt(prev, c))); }
-        public static bool GetKeyUp(KeyCode c) { return !Hidden(c) && (Input.GetKeyUp(c) || (!Virt(now, c) && Virt(prev, c) && !Input.GetKey(c))); }
+        public static bool GetKey(KeyCode c) { return !Hidden(c) && (Input.GetKey(c) || Virt(frames.Current, c)); }
+        public static bool GetKeyDown(KeyCode c) { return !Hidden(c) && (Input.GetKeyDown(c) || (Virt(frames.Current, c) && !Virt(frames.Previous, c))); }
+        public static bool GetKeyUp(KeyCode c) { return !Hidden(c) && (Input.GetKeyUp(c) || (!Virt(frames.Current, c) && Virt(frames.Previous, c) && !Input.GetKey(c))); }
 
         /// A real movement key held by the player: navigation yields immediately.
         public static bool RealMovementInput()

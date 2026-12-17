@@ -18,6 +18,8 @@ using the game's normal movement keys — no teleporting, no physics changes.
 
 ## Use (players)
 
+[Windows 실게임 검증 절차 (미검증)](docs/WINDOWS_VALIDATION.md)
+
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64) into your
    own copy of the game and start it once.
 2. Copy `CUNeuralNavigator.dll` (and optionally `policy.json`) to

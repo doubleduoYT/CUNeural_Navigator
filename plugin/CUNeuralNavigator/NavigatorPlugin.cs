@@ -120,6 +120,7 @@ namespace CUNeural.Navigator
             var cam = Camera.main;
             if (cam == null) { Stop(NavStatus.Error, "no camera"); return; }
             var w = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
+            if (cfgTrace.Value) Logger.LogInfo("pick screen=" + screen + " world=" + w);
             SetDestinationWorld(new Vector2(w.x, w.y));
         }
 
@@ -146,6 +147,7 @@ namespace CUNeural.Navigator
 
         public void CancelNavigation(string reason = "cancelled")
         {
+            if (targeting && cfgTrace.Value) Logger.LogInfo("pick cancelled: " + reason);
             if (agent != null && agent.Active) { agent.Cancel(reason); Finish(); }
             targeting = false;
             Release();
@@ -160,6 +162,7 @@ namespace CUNeural.Navigator
 
         void Fail(Exception e)
         {
+            targeting = false;
             Logger.LogError("navigation error: " + e);
             if (agent != null) agent.Finish(NavStatus.Error, e.GetType().Name);
             Release();
@@ -169,10 +172,12 @@ namespace CUNeural.Navigator
         void Finish()
         {
             Release();
+            if (Status != NavStatus.Arrived) hasGoal = false;
+            if (cfgTrace.Value) Logger.LogInfo("navigation end=" + Status + " reason=" + Reason + " keys=" + Virtual.Any);
             if (agent != null) trial.End(game, agent, cfgTrace.Value);
         }
 
-        static void Release() { Virtual = Keys.None; }
+        static void Release() { Virtual = Keys.None; VirtualInput.Release(); }
 
         void Flash(string s) { message = s; messageUntil = Time.unscaledTime + 3f; }
 
@@ -229,9 +234,16 @@ namespace CUNeural.Navigator
             {
                 // The attack button stays hidden while picking a destination and until the
                 // button that clicked our UI or the destination is released.
-                if (targeting) SuppressMouse0 = true;
-                if (Input.GetKeyDown(KeyCode.Escape) && targeting) targeting = false;
-                if (targeting && Input.GetMouseButtonDown(1)) targeting = false;
+                if (!TestMode && !Application.isFocused) { LoseFocus(); return; }
+                if (targeting)
+                {
+                    SuppressMouse0 = true;
+                    string blocked = game.BlockingReason(TestMode);
+                    if (blocked != null) CancelNavigation(blocked);
+                    else if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+                        CancelNavigation("selection dismissed");
+                    else if (VirtualInput.RealMovementInput()) CancelNavigation("manual input");
+                }
                 // Destination click: left button outside our UI and outside the game's own UI.
                 if (targeting && Input.GetMouseButtonDown(0) && !OverOwnUi(Input.mousePosition) && !game.PointerOverGameUi())
                 {
@@ -239,13 +251,37 @@ namespace CUNeural.Navigator
                     SetDestinationScreen(Input.mousePosition);
                 }
                 if (SuppressMouse0 && !Input.GetMouseButton(0) && !targeting) SuppressMouse0 = false;
-                if (agent != null && agent.Active && !TestMode && !Application.isFocused) Stop(NavStatus.Cancelled, T("focus"));
             }
             catch (Exception e) { Fail(e); }
         }
 
-        void OnDisable() { Release(); }
-        void OnDestroy() { Release(); }
+        void LoseFocus()
+        {
+            if (targeting || (agent != null && agent.Active)) CancelNavigation("window lost focus");
+            SuppressMouse0 = false;
+            settingsOpen = false;
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (TestMode) return;
+            if (!focused) LoseFocus();
+            if (cfgTrace != null && cfgTrace.Value) Logger.LogInfo("focus=" + focused + " keys=" + Virtual.Any);
+        }
+
+        void OnDisable()
+        {
+            SuppressMouse0 = false;
+            Release();
+            CancelNavigation("plugin disabled");
+        }
+
+        void OnDestroy()
+        {
+            Release();
+            if (Instance == this) Instance = null;
+            if (harmony != null) harmony.UnpatchSelf();
+        }
 
         // ---- UI ----------------------------------------------------------------
         Texture2D circle, dot, ring;
@@ -321,7 +357,12 @@ namespace CUNeural.Navigator
             if (GUI.Button(btnRect, GUIContent.none, GUIStyle.none))
             {
                 if (active) { CancelNavigation("cancel button"); Flash(T("cancelled")); }
-                else targeting = !targeting;
+                else
+                {
+                    targeting = !targeting;
+                    hasGoal = false;
+                    if (cfgTrace.Value) Logger.LogInfo("targeting=" + targeting);
+                }
                 SuppressMouse0 = true;
             }
             GUI.color = new Color(0.15f, 0.15f, 0.15f, 0.75f);

@@ -51,6 +51,18 @@ static class ParityTests
 
     static int Main(string[] args)
     {
+        var frames = new InputFrames();
+        frames.Sample(10, new Keys { Left = true, Jump = true });
+        frames.Sample(10, Keys.None);
+        Check(frames.Current.Jump && !frames.Previous.Any, "stable input edges");
+        frames.Release(10);
+        frames.Sample(10, new Keys { Right = true });
+        Check(!frames.Current.Any && frames.Previous.Left, "same-frame cancellation");
+        frames.Sample(11, Keys.None);
+        Check(!frames.Current.Any && !frames.Previous.Any, "no stale input");
+        frames.Sample(12, new Keys { Right = true });
+        frames.Release(13);
+        Check(!frames.Current.Any && frames.Previous.Right, "release before game read");
         var root = M(MiniJson.Parse(File.ReadAllText(args[0])));
         Check((string)root["spec"] == Features.Spec, "feature spec");
         int ci = 0;

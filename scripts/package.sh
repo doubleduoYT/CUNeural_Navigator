@@ -13,7 +13,7 @@ if [ -n "${1:-}" ]; then cp "$1" "$out/policy.json"; fi
 cat > "$out/INSTALL.txt" <<TXT
 CUNeural Navigator $ver (test build) - click-to-move accessibility mode
 =====================================================================
-Requires your own copy of Casualties: Unknown (tested with 1.0.1, Windows) and
+Requires your own copy of Casualties: Unknown (target: 1.0.1, Windows, pending rendered validation) and
 BepInEx 5.4 (x64). This package contains no game files.
 
 1. Install BepInEx 5 into the game folder and start the game once.
