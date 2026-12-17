@@ -1,0 +1,10 @@
+time,manual,online,stop,priority,winner
+0,0,0,0,5,nav
+0.1,0,0,0,3,assist
+0.2,1,0,0,1,none
+0.6,0,0,0,1,none
+0.7,0,0,0,1,assist
+1,0,1,0,1,none
+2,0,0,1,5,none
+3,0,0,1,1,none
+4,0,0,0,4,assist

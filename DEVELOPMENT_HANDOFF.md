@@ -64,3 +64,12 @@ No training started. The resume guard now refuses missing checkpoints,
 selects by SB3 step count rather than download timestamp, preserves prior
 rolling files during cleanup and logs future invocation arguments. Validate
 on copies if training is later requested. No SB3 training smoke run.
+
+## Runtime contract integration
+Verified af9567c (50008531559). Integrated codex/runtime-v1 0848038
+(50008531721). Its two local replay tests passed and contracts/runtime-v1
+matched Assist codex/phase2 8a1b31a byte for byte. Assist has advanced from
+the recovery snapshot. See codex/fall-assist 1e9428a for the combined tests.
+These contracts do not arbitrate between installed plugins in a live game.
+Do not enable concurrent writers. PR #7 still points to 3b3d13e. Review the
+delta from that commit before integrating this branch. No parallel PR opened.
