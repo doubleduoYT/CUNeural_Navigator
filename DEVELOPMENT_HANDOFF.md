@@ -1,0 +1,33 @@
+# Navigator development handoff
+
+## Recovery
+Working branch codex/navigation-validation off Claude's claude/autonomous-navigation
+3b3d13e (previous 5150d85, 89ed8cc), PR #7 open against main aa89fa4
+(M0 #6 merged). At inspection both push 50005418462 and PR 50005423710
+passed, mergeable, no reviews, comments or review threads. See issue #1,
+ROADMAP.md, docs/TEST_REPORT.md and docs/playtest. No release approval.
+
+Claude reported 135/136 deterministic arrivals under headless Wine. His synthetic
+interim results (40 episodes each) were BC+PPO 100k 75% (9 stalls, 1 timeout,
+2.1x planned), scratch 250k 10% (no jumps, 31 input changes). BC alone 4.7%
+on 150. No verified final winner. Keep deterministic default.
+
+No original runner attached to this Linux workspace, no training process,
+no tracked checkpoints in branch history, zero Navigator Actions artifacts,
+only tests registered on default branch, no release or matching Drive files.
+Run IDs, live/completed status, actual configurations, logs and final metrics
+unknown. Example paths only: runs/{ppo_bc,ppo_scratch}/{final.zip,checkpoints/,tb/,train_meta.json}
+are ignored. Recover both original output trees before evaluation. Do not retrain.
+Use trusted local files with requirements-train.txt and run
+`python scripts/evaluate.py --seed 777 --episodes 150 --out runs/paired deterministic ppo:runs/ppo_bc/final.zip ppo:runs/ppo_scratch/final.zip`.
+Check refused list and episode matches before comparison. CUNeural's recurrent
+and masked game artifacts are different tasks and incompatible spaces.
+
+## Boundaries and queue
+M0 real climbing, water, hazards and injury calibration pending rendered trials.
+M1 Windows UI and cancellation pending. M2 policy quality pending recovery.
+M3 offline export exists. Scoped local BepInEx/Harmony development approved only.
+CUNeural claude/survival-upgrade f98eb1e (separate draft PRs #5/#7/#8,
+issues #2/#3/#4/#6) owns training. Assist claude/hopeful-noether-moer26
+4e08c78 has Phase 1 core and adapter, Phase 2 starts with fall/ledge assistance.
+No destination routing there. Leave mobile port untouched.
