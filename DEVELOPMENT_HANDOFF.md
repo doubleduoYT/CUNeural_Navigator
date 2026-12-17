@@ -85,3 +85,14 @@ uses its own controller. No PPO outputs recovered or training started.
 11 offline runtime/log checks passed, including safety preemption, manual
 input and focus loss. Windows UI, patch order, input and release timing still
 need real validation. The older Mono script is standalone only.
+
+## Alpha packaging
+46713e9 passed Actions 50010895695 including the shared-runtime job.
+Paired builder scripts/package_alpha.py uses Assist 0fd159c, official PC
+references, and an explicit file list. Check VERSION.txt inside each private
+ZIP for exact source hashes. See docs/ALPHA_INSTALL_KO.md. No published release.
+Synthetic replay command on Linux with Pillow, ffmpeg and Noto Sans CJK:
+set RuntimeProject to the absolute Assist runtime csproj, then run
+`dotnet run --project tools/RuntimeCheck -c Release > checks.log` and
+`python scripts/alpha_video.py checks.log demo.mp4`. Seeds 779, 783 and 847
+arrived. This is not evidence of Windows execution.

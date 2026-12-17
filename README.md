@@ -113,3 +113,13 @@ use before distributing. Do not commit game binaries, assets, decompiled code,
 credentials or modified builds. Single-player accessibility only. Third-party game
 rights remain with their owners. Licensing of this repository will be determined
 by its owner.
+
+## Windows local alpha
+
+See [installation and troubleshooting](docs/ALPHA_INSTALL_KO.md).
+For the paired build use the .NET 8 SDK and Python 3.10+. Point CuManagedDir and
+BepCore to your official PC 1.0.1 Managed and BepInEx 5.4.23.6 core directories.
+From clean matching alpha checkouts run
+`python scripts/package_alpha.py --assist ../CUNeural_Assist --out build/alpha`.
+This produces two local test ZIPs. Install only one copy of the shared Runtime.
+The older Mono build is standalone only. No Windows runtime validation yet.
