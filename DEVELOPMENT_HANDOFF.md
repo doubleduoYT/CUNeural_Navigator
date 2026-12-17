@@ -31,3 +31,8 @@ CUNeural claude/survival-upgrade f98eb1e (separate draft PRs #5/#7/#8,
 issues #2/#3/#4/#6) owns training. Assist claude/hopeful-noether-moer26
 4e08c78 has Phase 1 core and adapter, Phase 2 starts with fall/ledge assistance.
 No destination routing there. Leave mobile port untouched.
+
+## Evaluation tooling
+Paired synthetic reports now include checkpoint hashes, per-seed failures,
+distinct levels, arrival-time dispersion and successful input counts. Match
+the sampled body, level, endpoints and planned time before comparing.
