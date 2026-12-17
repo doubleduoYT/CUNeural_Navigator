@@ -119,10 +119,30 @@ namespace CUNeural.Navigator.Core
     public sealed class LearnedPolicy : ILocalPolicy
     {
         readonly MlpPolicy net;
+        List<Edge> route;
+        int idx;
         public LearnedPolicy(MlpPolicy net) { this.net = net; }
+
+        /// Route index as the training environment advances it (navigator/env.py advance_index).
+        public static int Advance(List<Edge> route, int idx, Obs o)
+        {
+            while (idx < route.Count)
+            {
+                var e = route[idx];
+                bool atRest = (o.Grounded || o.Climbing) && Math.Abs(o.Vy) < 0.5;
+                if (atRest && Math.Abs(o.X - e.End.X) < 0.45 && Math.Abs(o.Y - e.End.Y) < 0.3) idx++;
+                else break;
+            }
+            return idx;
+        }
+
         public Keys Decide(NavAgent a, Obs o, Keys followerKeys)
         {
-            var x = Features.Build(a.Grid, a.Body, o, a.Follower.Route, a.Follower.I, a.GoalX, a.GoalY, a.PrevAction, 0.0);
+            if (!ReferenceEquals(route, a.Follower.Route)) { route = a.Follower.Route; idx = 0; }
+            idx = Advance(route, idx, o);
+            // Same goal convention as training: the goal pose, not the clicked point.
+            double gx = a.Goal.HasValue ? a.Goal.Value.X : a.GoalX, gy = a.Goal.HasValue ? a.Goal.Value.Y : a.GoalY;
+            var x = Features.Build(a.Grid, a.Body, o, route, idx, gx, gy, a.PrevAction, o.Cooldown);
             return Actions.All[net.Act(x)];
         }
     }

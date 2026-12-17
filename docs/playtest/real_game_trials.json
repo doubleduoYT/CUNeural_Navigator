@@ -1,0 +1,1274 @@
+{
+  "data_source": "REAL GAME (C:U 1.0.1, Wine, -batchmode -nographics, automated trial runner)",
+  "sessions": [
+    {
+      "label": "session 1 (spawn shelter, no calibration moves)",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 24.83,
+        "jump_velocity": 25.823,
+        "accel": 80.617,
+        "can_jump": true,
+        "leg": 0.993,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.525,
+          "lag": 2,
+          "real_end": [
+            13.045,
+            -2
+          ],
+          "sim_end": [
+            13.06,
+            -2.115
+          ],
+          "real_apex": 0.272,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 11.825,
+          "lag": 3,
+          "real_end": [
+            -9.634,
+            -8.893
+          ],
+          "sim_end": [
+            -10.604,
+            -16.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 20,
+        "arrived": 20,
+        "skipped_no_test_target": 0,
+        "success_rate": 1.0,
+        "statuses": {
+          "Arrived": 20
+        },
+        "median_abs_err_x": 0.123,
+        "max_abs_err_x": 0.456,
+        "time_over_planned": 2.038,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": true,
+          "detail": {
+            "status": "Cancelled",
+            "keys_after": "idle",
+            "vx_after_1_2s": 0
+          }
+        },
+        {
+          "test": "pause",
+          "passed": true,
+          "detail": {
+            "paused": true,
+            "status": "Cancelled",
+            "reason": "paused",
+            "keys_after": "idle"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 2",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 24.703,
+        "jump_velocity": 25.691,
+        "accel": 80.205,
+        "can_jump": true,
+        "leg": 0.988,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.118,
+          "lag": 1,
+          "real_end": [
+            1.084,
+            0
+          ],
+          "sim_end": [
+            1.1,
+            -0.115
+          ],
+          "real_apex": 0.008,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            -5.169,
+            0
+          ],
+          "sim_end": [
+            -5.184,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 1.2,
+          "lag": 2,
+          "real_end": [
+            6.169,
+            2
+          ],
+          "sim_end": [
+            6.185,
+            1.885
+          ],
+          "real_apex": 6.265,
+          "sim_apex": 5.56
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 0.157,
+          "lag": 1,
+          "real_end": [
+            -8.504,
+            -2
+          ],
+          "sim_end": [
+            -8.611,
+            -2.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 20,
+        "arrived": 20,
+        "skipped_no_test_target": 0,
+        "success_rate": 1.0,
+        "statuses": {
+          "Arrived": 20
+        },
+        "median_abs_err_x": 0.111,
+        "max_abs_err_x": 0.446,
+        "time_over_planned": 1.5,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 20,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": true,
+          "detail": {
+            "status": "Cancelled",
+            "keys_after": "idle",
+            "vx_after_1_2s": 0
+          }
+        },
+        {
+          "test": "pause",
+          "passed": true,
+          "detail": {
+            "paused": true,
+            "status": "Cancelled",
+            "reason": "paused",
+            "keys_after": "idle"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 3",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 24.927,
+        "jump_velocity": 25.925,
+        "accel": 80.933,
+        "can_jump": true,
+        "leg": 0.997,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.006,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            -8.17,
+            0
+          ],
+          "sim_end": [
+            -8.185,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 6.43,
+          "lag": 0,
+          "real_end": [
+            25.17,
+            -10
+          ],
+          "sim_end": [
+            23.185,
+            -16.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 5.922,
+          "lag": 1,
+          "real_end": [
+            -6.169,
+            1
+          ],
+          "sim_end": [
+            -3.185,
+            -4.115
+          ],
+          "real_apex": 1,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 19,
+        "arrived": 18,
+        "skipped_no_test_target": 1,
+        "success_rate": 0.947,
+        "statuses": {
+          "Arrived": 18,
+          "Cancelled": 1
+        },
+        "median_abs_err_x": 0.294,
+        "max_abs_err_x": 0.714,
+        "time_over_planned": 1.676,
+        "routes_with_jumps": 3,
+        "routes_with_drops": 2,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": [
+          {
+            "trial": 4,
+            "status": "Cancelled",
+            "reason": "trial timeout",
+            "route": "walk+step+drop"
+          }
+        ]
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": true,
+          "detail": {
+            "status": "Cancelled",
+            "keys_after": "idle",
+            "vx_after_1_2s": 0
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 4",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 24.906,
+        "jump_velocity": 25.902,
+        "accel": 80.864,
+        "can_jump": true,
+        "leg": 0.996,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.006,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            -8.17,
+            0
+          ],
+          "sim_end": [
+            -8.185,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 6.43,
+          "lag": 0,
+          "real_end": [
+            21.169,
+            0.001
+          ],
+          "sim_end": [
+            19.185,
+            -6.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 0.116,
+          "lag": 1,
+          "real_end": [
+            -10.79,
+            -15.001
+          ],
+          "sim_end": [
+            -10.79,
+            -15.116
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 20,
+        "arrived": 20,
+        "skipped_no_test_target": 0,
+        "success_rate": 1.0,
+        "statuses": {
+          "Arrived": 20
+        },
+        "median_abs_err_x": 0.084,
+        "max_abs_err_x": 0.516,
+        "time_over_planned": 2.125,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": true,
+          "detail": {
+            "status": "Cancelled",
+            "keys_after": "idle",
+            "vx_after_1_2s": 0
+          }
+        },
+        {
+          "test": "pause",
+          "passed": true,
+          "detail": {
+            "paused": true,
+            "status": "Cancelled",
+            "reason": "paused",
+            "keys_after": "idle"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 5",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 23.257,
+        "jump_velocity": 24.187,
+        "accel": 75.508,
+        "can_jump": true,
+        "leg": 0.93,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.139,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.018,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.181,
+          "lag": 1,
+          "real_end": [
+            -8.17,
+            0
+          ],
+          "sim_end": [
+            -8.185,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 1.056,
+          "lag": 2,
+          "real_end": [
+            7.169,
+            0
+          ],
+          "sim_end": [
+            7.185,
+            -0.115
+          ],
+          "real_apex": 4.769,
+          "sim_apex": 4.685
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 0.124,
+          "lag": 1,
+          "real_end": [
+            -8.235,
+            0
+          ],
+          "sim_end": [
+            -8.247,
+            -0.115
+          ],
+          "real_apex": 0.008,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 20,
+        "arrived": 20,
+        "skipped_no_test_target": 0,
+        "success_rate": 1.0,
+        "statuses": {
+          "Arrived": 20
+        },
+        "median_abs_err_x": 0.043,
+        "max_abs_err_x": 0.441,
+        "time_over_planned": 1.55,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": true,
+          "detail": {
+            "status": "Cancelled",
+            "keys_after": "idle",
+            "vx_after_1_2s": 0
+          }
+        },
+        {
+          "test": "pause",
+          "passed": true,
+          "detail": {
+            "paused": true,
+            "status": "Cancelled",
+            "reason": "paused",
+            "keys_after": "idle"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no standing place near the target",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 7",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 23.84,
+        "jump_velocity": 24.794,
+        "accel": 77.402,
+        "can_jump": true,
+        "leg": 0.954,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.127,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.015,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.485,
+          "lag": 1,
+          "real_end": [
+            -7.17,
+            0
+          ],
+          "sim_end": [
+            -7.185,
+            -0.115
+          ],
+          "real_apex": 0.369,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 20.445,
+          "lag": 0,
+          "real_end": [
+            25.996,
+            -36.366
+          ],
+          "sim_end": [
+            23.184,
+            -16.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        }
+      ],
+      "navigation": {
+        "attempted": 0,
+        "arrived": 0,
+        "skipped_no_test_target": 1,
+        "success_rate": null,
+        "statuses": {},
+        "median_abs_err_x": null,
+        "max_abs_err_x": null,
+        "time_over_planned": null,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": null,
+          "detail": {
+            "error": "no target"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": false,
+          "detail": {
+            "status": "Cancelled",
+            "reason": "ragdoll",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 8",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 24.463,
+        "jump_velocity": 25.442,
+        "accel": 79.426,
+        "can_jump": true,
+        "leg": 0.979,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.12,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.01,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.163,
+          "lag": 2,
+          "real_end": [
+            -8.17,
+            0
+          ],
+          "sim_end": [
+            -8.185,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 5.95,
+          "lag": 0,
+          "real_end": [
+            17.17,
+            -22
+          ],
+          "sim_end": [
+            18.046,
+            -16.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 1.11,
+          "lag": 0,
+          "real_end": [
+            -7.169,
+            0
+          ],
+          "sim_end": [
+            -7.185,
+            -0.115
+          ],
+          "real_apex": 2,
+          "sim_apex": 1.885
+        }
+      ],
+      "navigation": {
+        "attempted": 20,
+        "arrived": 20,
+        "skipped_no_test_target": 0,
+        "success_rate": 1.0,
+        "statuses": {
+          "Arrived": 20
+        },
+        "median_abs_err_x": 0.288,
+        "max_abs_err_x": 0.369,
+        "time_over_planned": 2.708,
+        "routes_with_jumps": 1,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": null,
+          "detail": {
+            "error": "no target"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 9",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 23.256,
+        "jump_velocity": 24.186,
+        "accel": 75.505,
+        "can_jump": true,
+        "leg": 0.93,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.139,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.018,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.181,
+          "lag": 1,
+          "real_end": [
+            -8.17,
+            0
+          ],
+          "sim_end": [
+            -8.185,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 2.231,
+          "lag": 3,
+          "real_end": [
+            15.169,
+            -12
+          ],
+          "sim_end": [
+            15.184,
+            -12.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            -0.169,
+            0
+          ],
+          "sim_end": [
+            -0.184,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 0,
+        "arrived": 0,
+        "skipped_no_test_target": 9,
+        "success_rate": null,
+        "statuses": {},
+        "median_abs_err_x": null,
+        "max_abs_err_x": null,
+        "time_over_planned": null,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 0,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": null,
+          "detail": {
+            "error": "no target"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "session 10",
+      "scene": "SampleScene",
+      "generated_world": true,
+      "body": {
+        "run_speed": 24.803,
+        "jump_velocity": 25.795,
+        "accel": 80.528,
+        "can_jump": true,
+        "leg": 0.992,
+        "height": 5.2,
+        "width": 1.8,
+        "gravity": 55
+      },
+      "calibration": [
+        {
+          "name": "walk_right",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            4.085,
+            0
+          ],
+          "sim_end": [
+            4.1,
+            -0.115
+          ],
+          "real_apex": 0.007,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "walk_left",
+          "max_err": 0.117,
+          "lag": 1,
+          "real_end": [
+            -8.17,
+            0
+          ],
+          "sim_end": [
+            -8.185,
+            -0.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        },
+        {
+          "name": "jump_hold",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "jump_tap",
+          "max_err": 0.115,
+          "lag": 1,
+          "real_end": [
+            0,
+            0
+          ],
+          "sim_end": [
+            0,
+            -0.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "run_jump_right",
+          "max_err": 0.468,
+          "lag": 1,
+          "real_end": [
+            21.169,
+            -3
+          ],
+          "sim_end": [
+            21.184,
+            -3.115
+          ],
+          "real_apex": 0.769,
+          "sim_apex": 0.685
+        },
+        {
+          "name": "crouch_left",
+          "max_err": 0.362,
+          "lag": 2,
+          "real_end": [
+            -8.009,
+            -2
+          ],
+          "sim_end": [
+            -8.185,
+            -2.115
+          ],
+          "real_apex": 0,
+          "sim_apex": -0.022
+        }
+      ],
+      "navigation": {
+        "attempted": 17,
+        "arrived": 17,
+        "skipped_no_test_target": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "Arrived": 17
+        },
+        "median_abs_err_x": 0.029,
+        "max_abs_err_x": 0.176,
+        "time_over_planned": 1.795,
+        "routes_with_jumps": 0,
+        "routes_with_drops": 2,
+        "routes_with_climbs": 0,
+        "routes_with_crawls": 0,
+        "failures": []
+      },
+      "safety": [
+        {
+          "test": "cancel",
+          "passed": true,
+          "detail": {
+            "status": "Cancelled",
+            "keys_after": "idle",
+            "vx_after_1_2s": 0
+          }
+        },
+        {
+          "test": "pause",
+          "passed": true,
+          "detail": {
+            "paused": true,
+            "status": "Cancelled",
+            "reason": "paused",
+            "keys_after": "idle"
+          }
+        },
+        {
+          "test": "unreachable",
+          "passed": true,
+          "detail": {
+            "status": "Unreachable",
+            "reason": "no safe route",
+            "pressed_keys": false
+          }
+        }
+      ]
+    }
+  ]
+}

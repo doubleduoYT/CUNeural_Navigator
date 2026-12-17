@@ -27,6 +27,19 @@ REWARD = dict(progress=1.0, arrive=3.0, time=0.004, jump=0.05, churn=0.003, bump
               hazard=0.3, hard_landing=1.0, ragdoll=3.0, stall=1.0, replan=0.1)
 
 
+def advance_index(route, idx, s) -> int:
+    """Route index the learned policy observes. The deployed policy must use this
+    same rule (plugin: LearnedPolicy.Advance), not the deterministic follower's."""
+    while idx < len(route):
+        e = route[idx]
+        at_rest = (s.grounded or s.climbing) and abs(s.vy) < 0.5
+        if at_rest and abs(s.x - e.end[0] * 0.5) < 0.45 and abs(s.y - e.end[1]) < 0.3:
+            idx += 1
+        else:
+            break
+    return idx
+
+
 class LevelPool:
     """Levels with their planners (edge caches persist across episodes)."""
 
@@ -138,13 +151,7 @@ class NavEnv(gym.Env):
         return -(rest + min(e.cost, d / max(self.body.run_speed, 5.0) + 0.05 * (d > 0.2)))
 
     def _advance_route(self):
-        while self.idx < len(self.route):
-            e = self.route[self.idx]
-            at_rest = (self.s.grounded or self.s.climbing) and abs(self.s.vy) < 0.5
-            if at_rest and abs(self.s.x - e.end[0] * 0.5) < 0.45 and abs(self.s.y - e.end[1]) < 0.3:
-                self.idx += 1
-            else:
-                break
+        self.idx = advance_index(self.route, self.idx, self.s)
 
     def _at_goal(self):
         return ((self.s.grounded or self.s.climbing) and abs(self.s.vx) < 1.5 and

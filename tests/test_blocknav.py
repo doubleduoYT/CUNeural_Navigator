@@ -162,6 +162,16 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(a.status, UNREACHABLE)
 
 
+    def test_gives_up_without_a_valid_pose(self):
+        g = Grid.from_ascii(box(40, 10))
+        b = BodyParams()
+        a = NavAgent(g, b, NavSettings())
+        a.set_goal_xy(30.0, 3.0)
+        floating = Obs(x=10.0, y=5.5, vx=0.0, vy=0.0, grounded=False, climbing=False, crouch=0.0)
+        for _ in range(int(4.5 / b.dt)):
+            self.assertEqual(a.tick(floating), NO_KEYS)
+        self.assertEqual(a.status, "stuck")
+
     def test_escapes_liquid_but_not_into_hazard(self):
         g = Grid.from_ascii(box(40, 10))
         for x in range(1, 12):

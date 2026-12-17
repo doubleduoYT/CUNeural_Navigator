@@ -130,7 +130,7 @@ namespace CUNeural.Navigator.Core
                 return Valid(c) ? c : (Node?)null;
             }
             int b = (int)Math.Round(x * 2);
-            var cands = new List<int> { b - 1, b, b + 1 };
+            var cands = new List<int> { b - 2, b - 1, b, b + 1, b + 2 }; // a body on a ledge lip snaps inwards
             cands.Sort((p, q) =>
             {
                 int c = Math.Abs(p * 0.5 - x).CompareTo(Math.Abs(q * 0.5 - x));

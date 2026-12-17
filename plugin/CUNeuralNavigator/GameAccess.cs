@@ -26,6 +26,7 @@ namespace CUNeural.Navigator
         public float OriginX, OriginY;
         bool originSet;
         static readonly FieldInfo OrigColSizeF = AccessTools.Field(typeof(Body), "origColSize");
+        static readonly FieldInfo JumpCooldownF = AccessTools.Field(typeof(Body), "jumpCooldown");
         static readonly FieldInfo MovingAllowedF = AccessTools.Field(typeof(Body), "movingAllowed");
         public static int GroundMask;
 
@@ -82,6 +83,7 @@ namespace CUNeural.Navigator
             {
                 X = f.x, Y = f.y, Vx = v.x, Vy = v.y, Crouch = Body.crouchAmount,
                 Grounded = Body.grounded, Climbing = Body.currentClimbable != null,
+                Cooldown = JumpCooldownF != null ? (float)JumpCooldownF.GetValue(Body) : 0f,
             };
         }
 

@@ -8,10 +8,11 @@ namespace CUNeural.Navigator.Core
     public struct Obs
     {
         public double X, Y, Vx, Vy, Crouch;
+        public double Cooldown; // jump cooldown remaining (learned policy feature only)
         public bool Grounded, Climbing;
         public static Obs Of(BodyState s)
         {
-            return new Obs { X = s.X, Y = s.Y, Vx = s.Vx, Vy = s.Vy, Grounded = s.Grounded, Climbing = s.Climbing, Crouch = s.Crouch };
+            return new Obs { X = s.X, Y = s.Y, Vx = s.Vx, Vy = s.Vy, Grounded = s.Grounded, Climbing = s.Climbing, Crouch = s.Crouch, Cooldown = s.Cooldown };
         }
     }
 
@@ -225,7 +226,7 @@ namespace CUNeural.Navigator.Core
         public Node? Goal;
         public double GoalX, GoalY;
         public List<Edge> Route;
-        public int Replans, Ticks, SinceProgress;
+        public int Replans, Ticks, SinceProgress, PlanWait;
         public double BestRemaining = double.PositiveInfinity;
         public string Reason = "";
         public ILocalPolicy Policy; // null: deterministic follower
@@ -244,7 +245,7 @@ namespace CUNeural.Navigator.Core
         {
             GoalX = x; GoalY = y;
             Goal = Planner.GoalNode(x, y);
-            Replans = 0; Ticks = 0; BestRemaining = double.PositiveInfinity; SinceProgress = 0;
+            Replans = 0; Ticks = 0; BestRemaining = double.PositiveInfinity; SinceProgress = 0; PlanWait = 0;
             if (Goal == null) return Finish(NavStatus.Unreachable, "no standing place near the target");
             Status = NavStatus.Planning;
             return Status;
@@ -311,7 +312,14 @@ namespace CUNeural.Navigator.Core
             Ticks++;
             if (Status == NavStatus.Planning)
             {
-                if (!Replan(o)) return Keys.None;
+                if (!Replan(o))
+                {
+                    // No valid start pose (airborne, or resting somewhere the model has no
+                    // pose for): wait, but never forever.
+                    if (++PlanWait * Body.Dt > StallSeconds) Finish(NavStatus.Stuck, "no valid standing pose here");
+                    return Keys.None;
+                }
+                PlanWait = 0;
                 if (Status != NavStatus.Moving) return Keys.None;
             }
             var f = Follower;

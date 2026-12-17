@@ -241,6 +241,7 @@ class NavAgent:
         self.ticks = 0
         self.best_remaining = math.inf
         self.since_progress = 0
+        self.plan_wait = 0
         self.visits = deque(maxlen=400)
         self.reason = ""
 
@@ -252,6 +253,7 @@ class NavAgent:
         self.ticks = 0
         self.best_remaining = math.inf
         self.since_progress = 0
+        self.plan_wait = 0
         self.visits.clear()
         if self.goal is None:
             return self._finish(UNREACHABLE, "no standing place near the target")
@@ -318,7 +320,13 @@ class NavAgent:
         self.ticks += 1
         if self.status == PLANNING:
             if not self._replan(o):
+                # No valid start pose (airborne, or resting somewhere the model has
+                # no pose for): wait, but never forever.
+                self.plan_wait += 1
+                if self.plan_wait * self.body.dt > self.STALL_SECONDS:
+                    self._finish(STUCK, "no valid standing pose here")
                 return NO_KEYS
+            self.plan_wait = 0
             if self.status != MOVING:
                 return NO_KEYS
         f = self.follower

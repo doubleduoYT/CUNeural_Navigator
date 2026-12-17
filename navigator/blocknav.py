@@ -168,7 +168,8 @@ class Planner:
             n = (hx, yi, CLIMB)
             return n if self.valid(n) else None
         base = round(x * 2)
-        cands = sorted({base - 1, base, base + 1}, key=lambda h: (abs(h * 0.5 - x), h))
+        # up to one block either side: a body resting on a ledge lip snaps inwards
+        cands = sorted({base + d for d in range(-2, 3)}, key=lambda h: (abs(h * 0.5 - x), h))
         for hx in cands:
             for mode in ((CROUCH, STAND) if crouched else (STAND, CROUCH)):
                 n = (hx, yi, mode)

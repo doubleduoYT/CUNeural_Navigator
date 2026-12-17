@@ -296,10 +296,10 @@ namespace CUNeural.Navigator
             yield return Settle();
             var o = G.ReadObs();
             double ex = o.X - goal.N.X, ey = o.Y - goal.N.Y;
-            Emit(string.Format(Inv, "{{\"kind\":\"nav\",\"trial\":{0},\"focus_kind\":\"{1}\",\"status\":\"{2}\",\"reason\":\"{3}\",\"seconds\":{4},\"planned_seconds\":{5},\"start\":[{6},{7}],\"goal\":[{8},{9}],\"end\":[{10},{11}],\"err_x\":{12},\"err_y\":{13},\"route_kinds\":\"{14}\",\"replans\":{15},\"planned_jumps\":{16},\"trace\":\"{17}\"}}",
+            Emit(string.Format(Inv, "{{\"kind\":\"nav\",\"trial\":{0},\"focus_kind\":\"{1}\",\"status\":\"{2}\",\"reason\":\"{3}\",\"seconds\":{4},\"planned_seconds\":{5},\"start\":[{6},{7}],\"goal\":[{8},{9}],\"end\":[{10},{11}],\"err_x\":{12},\"err_y\":{13},\"route_kinds\":\"{14}\",\"replans\":{15},\"planned_jumps\":{16},\"trace\":\"{17}\",\"controller\":\"{18}\"}}",
                 t, EdgeKind.Names[want], agent.Status, agent.Reason, F(Time.time - t0), F(plannedTicks * 0.02), F(o0.X), F(o0.Y), F(goal.N.X), F(goal.N.Y), F(o.X), F(o.Y), F(ex), F(ey),
                 string.Join("+", Enumerable.Range(0, EdgeKind.Names.Length).Where(k => (goal.Kinds & (1 << k)) != 0).Select(k => EdgeKind.Names[k]).ToArray()),
-                agent.Replans, jumpsPlanned, traceName));
+                agent.Replans, jumpsPlanned, traceName, agent.Policy == null ? "deterministic" : "learned"));
             DumpGrid("grid_nav_" + t + ".txt", grid);
         }
 

@@ -134,7 +134,7 @@ namespace CUNeural.Navigator
                 var grid = WorldSampler.Sample(game, world);
                 var body = game.ReadBody();
                 agent = new NavAgent(grid, body, Settings());
-                if (cfgLearned.Value && learned != null) agent.Policy = new LearnedPolicy(learned);
+                if ((cfgLearned.Value || (TestMode && Environment.GetEnvironmentVariable("CUNAV_LEARNED") == "1")) && learned != null) agent.Policy = new LearnedPolicy(learned);
                 var b = game.ToBlock(world);
                 agent.SetGoal(b.x, b.y);
                 lastWorldSample = Time.unscaledTime;
