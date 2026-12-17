@@ -1,0 +1,3 @@
+# Synthetic simulator, planner and tests
+numpy>=1.26
+gymnasium>=0.29
